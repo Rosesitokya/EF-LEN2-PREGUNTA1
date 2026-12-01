@@ -34,7 +34,7 @@ public class Curso {
     @NotNull(message = "El estado es obligatorio")
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
-    private EstadoCurso estado = EstadoCurso.ACTIVO;
+    private EstadoCurso estado = EstadoCurso.VIGENTE;
 
     public Curso() {
     }

@@ -36,6 +36,14 @@ public class CursoController {
         return "cursos/lista";
     }
 
+    @GetMapping("/reporte")
+    public String reporte(Model model) {
+        model.addAttribute("reporte", cursoService.generarReporte());
+        model.addAttribute("porEstado", cursoService.contarPorEstado());
+        model.addAttribute("totalCursos", cursoService.contarTotal());
+        return "cursos/reporte";
+    }
+
     @GetMapping("/nuevo")
     public String mostrarFormulario(Model model) {
         model.addAttribute("curso", new Curso());

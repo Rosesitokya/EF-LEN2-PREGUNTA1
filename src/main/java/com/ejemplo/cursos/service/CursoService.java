@@ -8,7 +8,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @Transactional
@@ -28,9 +30,31 @@ public class CursoService {
     public Curso registrar(Curso curso) {
         curso.setId(null);
         if (curso.getEstado() == null) {
-            curso.setEstado(EstadoCurso.ACTIVO);
+            curso.setEstado(EstadoCurso.VIGENTE);
         }
         return cursoRepository.save(curso);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<EstadoCurso, Long> contarPorEstado() {
+        Map<EstadoCurso, Long> reporte = new LinkedHashMap<>();
+        for (EstadoCurso estado : EstadoCurso.values()) {
+            reporte.put(estado, cursoRepository.countByEstado(estado));
+        }
+        return reporte;
+    }
+
+    @Transactional(readOnly = true)
+    public long contarTotal() {
+        return cursoRepository.count();
+    }
+
+    @Transactional(readOnly = true)
+    public Map<String, Object> generarReporte() {
+        Map<String, Object> reporte = new LinkedHashMap<>();
+        reporte.put("total", contarTotal());
+        reporte.put("porEstado", contarPorEstado());
+        return reporte;
     }
 
     public Curso actualizarEstado(Long id, EstadoCurso estado) {

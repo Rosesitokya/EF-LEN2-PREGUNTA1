@@ -42,7 +42,7 @@ class CursoControllerTest {
                         .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                         .param("nombre", "Programación")
                         .param("creditos", "4")
-                        .param("estado", "ACTIVO"))
+                        .param("estado", "VIGENTE"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/cursos"));
 
@@ -54,10 +54,10 @@ class CursoControllerTest {
 
         mockMvc.perform(post("/cursos/{id}/estado", curso.getId())
                         .with(csrf())
-                        .param("estado", "INACTIVO"))
+                        .param("estado", "CERRADO"))
                 .andExpect(status().is3xxRedirection());
         org.junit.jupiter.api.Assertions.assertEquals(
-                EstadoCurso.INACTIVO, cursoRepository.findById(curso.getId()).orElseThrow().getEstado());
+                EstadoCurso.CERRADO, cursoRepository.findById(curso.getId()).orElseThrow().getEstado());
 
         mockMvc.perform(post("/cursos/{id}/eliminar", curso.getId()).with(csrf()))
                 .andExpect(status().is3xxRedirection());
@@ -72,7 +72,7 @@ class CursoControllerTest {
                         .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                         .param("nombre", " ")
                         .param("creditos", "0")
-                        .param("estado", "ACTIVO"))
+                        .param("estado", "VIGENTE"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("cursos/formulario"))
                 .andExpect(model().attributeHasFieldErrors("curso", "nombre", "creditos"));
@@ -84,9 +84,9 @@ class CursoControllerTest {
         mockMvc.perform(get("/cursos/nuevo"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("cursos/formulario"))
-                .andExpect(content().string(containsString("INACTIVO")));
+                .andExpect(content().string(containsString("PROYECTADO")));
 
-        cursoRepository.save(new Curso("Matemáticas", 3, EstadoCurso.ACTIVO));
+        cursoRepository.save(new Curso("Matemáticas", 3, EstadoCurso.VIGENTE));
 
         mockMvc.perform(get("/cursos"))
                 .andExpect(status().isOk())
@@ -121,5 +121,21 @@ class CursoControllerTest {
                         .password("password"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/cursos"));
+    }
+
+    @Test
+    @WithMockUser
+    void generaReporteConTotalYConteoPorEstado() throws Exception {
+        cursoRepository.save(new Curso("Curso vigente", 3, EstadoCurso.VIGENTE));
+        cursoRepository.save(new Curso("Curso cerrado", 4, EstadoCurso.CERRADO));
+        cursoRepository.save(new Curso("Curso proyectado", 2, EstadoCurso.PROYECTADO));
+
+        mockMvc.perform(get("/cursos/reporte"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("cursos/reporte"))
+                .andExpect(model().attribute("totalCursos", 3L))
+                .andExpect(content().string(containsString("VIGENTE")))
+                .andExpect(content().string(containsString("CERRADO")))
+                .andExpect(content().string(containsString("PROYECTADO")));
     }
 }
