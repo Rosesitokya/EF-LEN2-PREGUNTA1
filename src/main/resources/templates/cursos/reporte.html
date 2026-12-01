@@ -3,28 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Reporte de cursos</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 2rem auto; max-width: 700px; padding: 0 1rem; color: #202124; }
-        .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1.5rem 0; }
-        .card { border: 1px solid #ddd; border-radius: 8px; padding: 1.2rem; text-align: center; background: #f8f9fa; }
-        .card strong { display: block; font-size: 2rem; color: #155eef; margin-top: .35rem; }
-        .total { border-left: 5px solid #155eef; background: #eef4ff; padding: 1rem; font-size: 1.1rem; }
-        table { border-collapse: collapse; width: 100%; }
-        th, td { border-bottom: 1px solid #ddd; padding: .75rem; text-align: left; }
-        th { background: #f5f5f5; }
-        .back { display: inline-block; margin-top: 1.5rem; color: #155eef; }
-    </style>
+    <title>Reporte de cursos - EduTec</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
-<h1>Reporte de cursos</h1>
+<header class="topbar"><div class="topbar-inner"><div class="brand"><div class="brand-mark">E</div><div><strong>EduTec</strong><span>Reporte académico</span></div></div></div></header>
+<main class="container">
+<div class="page-heading"><div><h1>Reporte de cursos</h1><p>Resumen actualizado de la oferta académica.</p></div><a class="button secondary" th:href="@{/cursos}">Volver al listado</a></div>
 
-<p class="total">
-    Total de cursos registrados:
-    <strong th:text="${totalCursos}">0</strong>
-</p>
+<div class="stat" style="margin-bottom:20px"><span>Total registrado</span><strong th:text="${totalCursos}">0</strong></div>
 
-<table>
+<section class="panel"><table>
     <thead>
     <tr>
         <th>Estado</th>
@@ -37,8 +26,7 @@
         <td th:text="${estado.value}"></td>
     </tr>
     </tbody>
-</table>
-
-<a class="back" th:href="@{/cursos}">Volver al listado</a>
+</table></section>
+</main>
 </body>
 </html>

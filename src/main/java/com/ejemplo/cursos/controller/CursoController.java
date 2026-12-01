@@ -33,6 +33,8 @@ public class CursoController {
     @GetMapping
     public String listar(Model model) {
         model.addAttribute("cursos", cursoService.listar());
+        model.addAttribute("porEstado", cursoService.contarPorEstado());
+        model.addAttribute("totalCursos", cursoService.contarTotal());
         return "cursos/lista";
     }
 

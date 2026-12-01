@@ -124,6 +124,13 @@ class CursoControllerTest {
     }
 
     @Test
+    void recursosDeDisenoSonPublicos() throws Exception {
+        mockMvc.perform(get("/css/app.css"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("--primary")));
+    }
+
+    @Test
     @WithMockUser
     void generaReporteConTotalYConteoPorEstado() throws Exception {
         cursoRepository.save(new Curso("Curso vigente", 3, EstadoCurso.VIGENTE));

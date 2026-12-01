@@ -3,38 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Registrar curso</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 2rem auto; max-width: 600px; padding: 0 1rem; color: #202124; }
-        label { display: block; margin: 1rem 0 .35rem; }
-        input, select { box-sizing: border-box; padding: .6rem; width: 100%; }
-        button, .back { display: inline-block; margin-top: 1rem; padding: .6rem .9rem; border: 0; border-radius: 4px; }
-        button { background: #155eef; color: white; cursor: pointer; }
-        .back { color: #155eef; }
-        .error { color: #b42318; font-size: .9rem; }
-    </style>
+    <title>Registrar curso - EduTec</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
-<h1>Registrar curso</h1>
-<form th:action="@{/cursos}" th:object="${curso}" method="post">
-    <label for="nombre">Nombre</label>
-    <input id="nombre" type="text" th:field="*{nombre}" maxlength="120" required>
-    <span class="error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+<header class="topbar">
+    <div class="topbar-inner"><div class="brand"><div class="brand-mark">E</div><div><strong>EduTec</strong><span>Gestión académica</span></div></div></div>
+</header>
+<main class="container">
+    <div class="page-heading"><div><h1>Registrar curso</h1><p>Completa la información académica del nuevo curso.</p></div></div>
+    <form class="form-card" th:action="@{/cursos}" th:object="${curso}" method="post">
+        <div class="field"><label for="nombre">Nombre del curso</label>
+            <input id="nombre" type="text" th:field="*{nombre}" maxlength="120" required placeholder="Ej. Programación Web">
+            <span class="error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+        </div>
 
-    <label for="creditos">Créditos</label>
-    <input id="creditos" type="number" th:field="*{creditos}" min="1" required>
-    <span class="error" th:if="${#fields.hasErrors('creditos')}" th:errors="*{creditos}"></span>
+        <div class="field"><label for="creditos">Créditos académicos</label>
+            <input id="creditos" type="number" th:field="*{creditos}" min="1" required placeholder="Ej. 3">
+            <span class="error" th:if="${#fields.hasErrors('creditos')}" th:errors="*{creditos}"></span>
+        </div>
 
-    <label for="estado">Estado</label>
-    <select id="estado" th:field="*{estado}" required>
-        <option th:each="estado : ${estados}"
-                th:value="${estado}"
-                th:text="${estado}"></option>
-    </select>
-    <span class="error" th:if="${#fields.hasErrors('estado')}" th:errors="*{estado}"></span>
+        <div class="field"><label for="estado">Estado</label>
+            <select id="estado" th:field="*{estado}" required>
+                <option th:each="estado : ${estados}" th:value="${estado}" th:text="${estado}"></option>
+            </select>
+        </div>
 
-    <button type="submit">Guardar curso</button>
-    <a class="back" th:href="@{/cursos}">Volver al listado</a>
-</form>
+        <div class="actions"><button class="button" type="submit">Guardar curso</button><a class="button secondary" th:href="@{/cursos}">Cancelar</a></div>
+    </form>
+</main>
 </body>
 </html>
