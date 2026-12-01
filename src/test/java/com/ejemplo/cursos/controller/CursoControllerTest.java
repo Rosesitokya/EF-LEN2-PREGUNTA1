@@ -9,11 +9,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -32,8 +34,10 @@ class CursoControllerTest {
     }
 
     @Test
+    @WithMockUser
     void registraListaActualizaEstadoYEliminaCurso() throws Exception {
         mockMvc.perform(post("/cursos")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                         .param("nombre", "Programación")
                         .param("creditos", "4")
@@ -48,19 +52,22 @@ class CursoControllerTest {
                 .andExpect(content().string(containsString("Programación")));
 
         mockMvc.perform(post("/cursos/{id}/estado", curso.getId())
+                        .with(csrf())
                         .param("estado", "INACTIVO"))
                 .andExpect(status().is3xxRedirection());
         org.junit.jupiter.api.Assertions.assertEquals(
                 EstadoCurso.INACTIVO, cursoRepository.findById(curso.getId()).orElseThrow().getEstado());
 
-        mockMvc.perform(post("/cursos/{id}/eliminar", curso.getId()))
+        mockMvc.perform(post("/cursos/{id}/eliminar", curso.getId()).with(csrf()))
                 .andExpect(status().is3xxRedirection());
         org.junit.jupiter.api.Assertions.assertFalse(cursoRepository.existsById(curso.getId()));
     }
 
     @Test
+    @WithMockUser
     void formularioInformaErroresDeValidacion() throws Exception {
         mockMvc.perform(post("/cursos")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                         .param("nombre", " ")
                         .param("creditos", "0")
@@ -71,6 +78,7 @@ class CursoControllerTest {
     }
 
     @Test
+    @WithMockUser
     void formularioPermiteElegirEstadoYListadoMuestraIdentificador() throws Exception {
         mockMvc.perform(get("/cursos/nuevo"))
                 .andExpect(status().isOk())
@@ -86,9 +94,22 @@ class CursoControllerTest {
     }
 
     @Test
+    @WithMockUser
     void rutaPrincipalRedirigeAlListado() throws Exception {
         mockMvc.perform(get("/"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/cursos"));
+    }
+
+    @Test
+    void rutasDeGestionExigenAutenticacionYLoginEsPublico() throws Exception {
+        mockMvc.perform(get("/cursos"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("http://localhost/login"));
+
+        mockMvc.perform(get("/login"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("login"))
+                .andExpect(content().string(containsString("Iniciar sesión")));
     }
 }

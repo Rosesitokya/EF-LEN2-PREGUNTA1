@@ -22,6 +22,9 @@
 <body>
 <h1>Gestión de cursos</h1>
 <a class="button" th:href="@{/cursos/nuevo}">Registrar curso</a>
+<form th:action="@{/logout}" method="post" style="display: inline">
+    <button class="secondary" type="submit">Cerrar sesión</button>
+</form>
 
 <p class="message" th:if="${mensaje}" th:text="${mensaje}"></p>
 
