@@ -16,6 +16,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -111,5 +112,14 @@ class CursoControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("login"))
                 .andExpect(content().string(containsString("Iniciar sesión")));
+    }
+
+    @Test
+    void permiteIniciarSesionConCredencialesLocales() throws Exception {
+        mockMvc.perform(formLogin("/login")
+                        .user("user")
+                        .password("password"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/cursos"));
     }
 }

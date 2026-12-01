@@ -16,6 +16,7 @@
 </head>
 <body>
 <h1>Iniciar sesión</h1>
+<p>Credenciales locales: <strong>user</strong> / <strong>password</strong></p>
 <p class="message error" th:if="${param.error}">Usuario o contraseña incorrectos.</p>
 <p class="message success" th:if="${param.logout}">La sesión se cerró correctamente.</p>
 <form th:action="@{/login}" method="post">
