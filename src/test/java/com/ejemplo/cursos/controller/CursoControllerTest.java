@@ -1,0 +1,94 @@
+package com.ejemplo.cursos.controller;
+
+import com.ejemplo.cursos.model.Curso;
+import com.ejemplo.cursos.model.EstadoCurso;
+import com.ejemplo.cursos.repository.CursoRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class CursoControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private CursoRepository cursoRepository;
+
+    @BeforeEach
+    void limpiarCursos() {
+        cursoRepository.deleteAll();
+    }
+
+    @Test
+    void registraListaActualizaEstadoYEliminaCurso() throws Exception {
+        mockMvc.perform(post("/cursos")
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .param("nombre", "Programación")
+                        .param("creditos", "4")
+                        .param("estado", "ACTIVO"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/cursos"));
+
+        Curso curso = cursoRepository.findAll().get(0);
+        mockMvc.perform(get("/cursos"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("cursos/lista"))
+                .andExpect(content().string(containsString("Programación")));
+
+        mockMvc.perform(post("/cursos/{id}/estado", curso.getId())
+                        .param("estado", "INACTIVO"))
+                .andExpect(status().is3xxRedirection());
+        org.junit.jupiter.api.Assertions.assertEquals(
+                EstadoCurso.INACTIVO, cursoRepository.findById(curso.getId()).orElseThrow().getEstado());
+
+        mockMvc.perform(post("/cursos/{id}/eliminar", curso.getId()))
+                .andExpect(status().is3xxRedirection());
+        org.junit.jupiter.api.Assertions.assertFalse(cursoRepository.existsById(curso.getId()));
+    }
+
+    @Test
+    void formularioInformaErroresDeValidacion() throws Exception {
+        mockMvc.perform(post("/cursos")
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .param("nombre", " ")
+                        .param("creditos", "0")
+                        .param("estado", "ACTIVO"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("cursos/formulario"))
+                .andExpect(model().attributeHasFieldErrors("curso", "nombre", "creditos"));
+    }
+
+    @Test
+    void formularioPermiteElegirEstadoYListadoMuestraIdentificador() throws Exception {
+        mockMvc.perform(get("/cursos/nuevo"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("cursos/formulario"))
+                .andExpect(content().string(containsString("INACTIVO")));
+
+        cursoRepository.save(new Curso("Matemáticas", 3, EstadoCurso.ACTIVO));
+
+        mockMvc.perform(get("/cursos"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("<th>ID</th>")))
+                .andExpect(content().string(containsString("Matemáticas")));
+    }
+
+    @Test
+    void rutaPrincipalRedirigeAlListado() throws Exception {
+        mockMvc.perform(get("/"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/cursos"));
+    }
+}

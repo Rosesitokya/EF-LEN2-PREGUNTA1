@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Registrar curso</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem auto; max-width: 600px; padding: 0 1rem; color: #202124; }
+        label { display: block; margin: 1rem 0 .35rem; }
+        input, select { box-sizing: border-box; padding: .6rem; width: 100%; }
+        button, .back { display: inline-block; margin-top: 1rem; padding: .6rem .9rem; border: 0; border-radius: 4px; }
+        button { background: #155eef; color: white; cursor: pointer; }
+        .back { color: #155eef; }
+        .error { color: #b42318; font-size: .9rem; }
+    </style>
+</head>
+<body>
+<h1>Registrar curso</h1>
+<form th:action="@{/cursos}" th:object="${curso}" method="post">
+    <label for="nombre">Nombre</label>
+    <input id="nombre" type="text" th:field="*{nombre}" maxlength="120" required>
+    <span class="error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+
+    <label for="creditos">Créditos</label>
+    <input id="creditos" type="number" th:field="*{creditos}" min="1" required>
+    <span class="error" th:if="${#fields.hasErrors('creditos')}" th:errors="*{creditos}"></span>
+
+    <label for="estado">Estado</label>
+    <select id="estado" th:field="*{estado}" required>
+        <option th:each="estado : ${estados}"
+                th:value="${estado}"
+                th:text="${estado}"></option>
+    </select>
+    <span class="error" th:if="${#fields.hasErrors('estado')}" th:errors="*{estado}"></span>
+
+    <button type="submit">Guardar curso</button>
+    <a class="back" th:href="@{/cursos}">Volver al listado</a>
+</form>
+</body>
+</html>
